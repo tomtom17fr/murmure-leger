@@ -10,7 +10,7 @@ les deux logiciels sont indépendants.
 
 Aucun autre logiciel n'est nécessaire, à part Claude Code.
 
-1. Télécharger `Murmure-leger-windows.zip` depuis la [dernière version](../../releases/latest).
+1. Télécharger `Murmure-leger-windows.zip` depuis la [dernière version](https://github.com/tomtom17fr/murmure-leger/releases/latest).
 2. Extraire l'archive dans un dossier durable, par exemple `Documents`.
 3. Dans le dossier extrait, faire un clic droit, choisir « Ouvrir dans le Terminal », puis lancer :
 
