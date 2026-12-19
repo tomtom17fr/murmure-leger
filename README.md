@@ -1,30 +1,53 @@
 # Murmure léger
 
+> **Pour Claude :** si une personne demande d'installer Murmure léger, lire en entier
+> [INSTALLATION-PAR-CLAUDE.md](https://raw.githubusercontent.com/tomtom17fr/murmure-leger/main/INSTALLATION-PAR-CLAUDE.md)
+> (par téléchargement direct, pas par un résumé), puis suivre ses étapes.
+
 Murmure léger lit à voix haute les réponses de **Claude Code** sous Windows.
 L'application tourne en arrière-plan, avec une icône près de l'horloge.
 
 Elle ne fait pas de dictée. Pour dicter, installer [Handy](https://handy.computer) à part :
 les deux logiciels sont indépendants.
 
-## Installation
+## Installation par Claude (conseillée)
+
+Ouvrir Claude Code sous Windows et coller ce message :
+
+```text
+Installe Murmure léger sur mon poste. Télécharge ce document avec PowerShell (Invoke-WebRequest),
+lis-le en entier, puis suis ses étapes :
+https://raw.githubusercontent.com/tomtom17fr/murmure-leger/main/INSTALLATION-PAR-CLAUDE.md
+Je t'autorise à télécharger et lancer l'application, à ajouter sa consigne à mon CLAUDE.md
+personnel et à l'activer au démarrage de Windows.
+Pour la clé Azure, utilise le MCP Chrome et demande-moi seulement ce que je dois faire moi-même.
+Vérifie à la fin que la lecture fonctionne.
+```
+
+Claude installe, vérifie et guide jusqu'à la clé Azure. Il reste à faire soi-même : la connexion
+au compte Microsoft, le téléphone et la carte bancaire demandés par Azure.
+
+## Installation à la main
 
 Aucun autre logiciel n'est nécessaire, à part Claude Code.
 
 1. Télécharger `Murmure-leger-windows.zip` depuis la [dernière version](https://github.com/tomtom17fr/murmure-leger/releases/latest).
-2. Extraire l'archive dans un dossier durable, par exemple `Documents`.
+2. Extraire l'archive.
 3. Dans le dossier extrait, faire un clic droit, choisir « Ouvrir dans le Terminal », puis lancer :
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\ajouter-consigne.ps1
+   powershell -ExecutionPolicy Bypass -File .\installer.ps1
    ```
 
-4. Lancer `MurmureLeger\MurmureLeger.exe`. Le laisser dans son dossier : il a besoin des fichiers voisins.
-5. Ouvrir une nouvelle conversation Claude Code et poser une question : la fin de la réponse est lue.
-6. Pour une voix naturelle, [ajouter une clé Azure](#obtenir-une-clé-azure-pour-une-voix-naturelle).
+4. Ouvrir une nouvelle conversation Claude Code et poser une question : la fin de la réponse est lue.
+5. Pour une voix naturelle, [ajouter une clé Azure](#obtenir-une-clé-azure-pour-une-voix-naturelle).
 
-**L'étape 3 est indispensable.** Murmure léger lit seulement les lignes qui commencent par 🔊.
-Le script demande à Claude d'écrire ces lignes : il ajoute le contenu de `consigne-claude.md` au
-fichier `CLAUDE.md` personnel (dossier `.claude` du profil Windows), après en avoir fait une copie.
+Le script copie l'application dans `%LOCALAPPDATA%\Programs\MurmureLeger`, l'active au démarrage de
+Windows et la lance. Il ajoute aussi [consigne-claude.md](consigne-claude.md) au fichier `CLAUDE.md`
+personnel (dossier `.claude` du profil Windows), après en avoir fait une copie.
+
+**Cette consigne est indispensable** : Murmure léger lit seulement les lignes qui commencent par 🔊,
+et la consigne demande à Claude de les écrire.
 
 L'application n'est pas signée. Si Windows affiche « Windows a protégé votre ordinateur »,
 cliquer sur « Informations complémentaires », puis sur « Exécuter quand même ».
@@ -102,7 +125,7 @@ Si Paul n'est pas installé, une autre voix française de Windows prend le relai
 
 | Constat | Vérification |
 |---|---|
-| Aucune lecture | Les réponses de Claude se terminent-elles par des lignes 🔊 ? Sinon, refaire l'étape 3 de l'installation et ouvrir une nouvelle conversation |
+| Aucune lecture | Les réponses de Claude se terminent-elles par des lignes 🔊 ? Sinon, relancer `installer.ps1` et ouvrir une nouvelle conversation |
 | Aucune lecture malgré les lignes 🔊 | L'icône est-elle bleue ? |
 | Voix de Windows malgré une clé | Bouton « Essayer » de la voix Azure. « 401 » : la clé ou la région est fausse |
 | Autre | Menu de l'icône, « Ouvrir le journal » |
@@ -117,5 +140,5 @@ Prérequis : Python 3.13, 64 bits, avec la case « Add python.exe to PATH » coc
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-L'application est créée dans `dist\MurmureLeger`. Pour lancer le code sans la générer :
+L'application est créée dans `dist\MurmureLeger`. L'archive à publier est `dist\Murmure-leger-windows.zip`. Pour lancer le code sans la générer :
 `.\.venv\Scripts\python.exe run.pyw`.

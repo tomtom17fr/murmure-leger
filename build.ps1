@@ -21,4 +21,13 @@ Get-Process MurmureLeger -ErrorAction SilentlyContinue | Stop-Process -Force
     --hidden-import pystray._win32 `
     run.pyw
 Test-Exit "Génération"
+
+# Archive à publier : application, installation et consigne pour Claude.
+$pack = ".\dist\Murmure-leger"
+if (Test-Path $pack) { Remove-Item $pack -Recurse -Force }
+New-Item -ItemType Directory $pack | Out-Null
+Copy-Item .\dist\MurmureLeger $pack -Recurse
+Copy-Item .\installer.ps1, .\ajouter-consigne.ps1, .\consigne-claude.md, .\INSTALLATION-PAR-CLAUDE.md $pack
+Compress-Archive $pack .\dist\Murmure-leger-windows.zip -Force
+Write-Host "Archive : $PSScriptRoot\dist\Murmure-leger-windows.zip" -ForegroundColor Green
 Write-Host "Application générée : $PSScriptRoot\dist\MurmureLeger\MurmureLeger.exe" -ForegroundColor Green

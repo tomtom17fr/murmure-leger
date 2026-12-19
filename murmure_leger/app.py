@@ -90,6 +90,7 @@ def _run():
         pystray.Menu.SEPARATOR,
         item("Quitter", lambda *_: icon.stop()),
     )
+    reader.on_reload = refresh
     reader.start()
     refresh()
     icon.run()

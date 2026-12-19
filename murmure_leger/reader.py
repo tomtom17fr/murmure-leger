@@ -17,6 +17,7 @@ import queue
 import re
 import threading
 import time
+from datetime import datetime
 
 from . import config, voices
 from .config import log
@@ -25,6 +26,7 @@ SPEAKER = "\U0001F50A"               # emoji haut-parleur
 CLAUDE_DIR = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(
     os.path.expanduser("~"), ".claude")
 PROJECTS = os.path.join(CLAUDE_DIR, "projects")
+MAX_AGE = 60                         # s ; un message plus ancien n'est pas lu
 POLL = 0.4                           # s entre deux relevés des fichiers
 AZURE_RETRY = 60                     # s pendant lesquelles Windows remplace Azure après un échec
 CHUNK = 160                          # caractères visés par envoi à la synthèse
@@ -62,15 +64,26 @@ def group_phrases(phrases):
     return chunks
 
 
+def is_recent(stamp):
+    """Faux pour un message ancien (historique recopié dans un nouveau fichier)."""
+    try:
+        sent = datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    except (AttributeError, ValueError):
+        return True
+    return time.time() - sent < MAX_AGE
+
+
 class Reader:
     def __init__(self, cfg):
         self._text_q = queue.Queue()  # (numéro, texte) ; texte None = fin de réponse
         self._pcm_q = queue.Queue()   # (numéro, fréquence, bloc) ; bloc None = fin de réponse
         self._epoch = 0
         self._cancelled = 0           # les numéros <= à celui-ci sont annulés
+        self.on_reload = lambda: None  # appelé après un changement fait hors de ce programme
         self.update_config(cfg)
 
     def update_config(self, cfg):
+        self._stamp = config.stamp()
         self.cfg = cfg
         self._key = config.get_azure_key()
         self._azure_after = 0.0       # heure à partir de laquelle Azure peut resservir
@@ -202,7 +215,7 @@ class Reader:
     def _handle_line(self, raw):
         try:
             obj = json.loads(raw)
-            if obj.get("type") != "assistant":
+            if obj.get("type") != "assistant" or not is_recent(obj.get("timestamp")):
                 return
             content = obj["message"]["content"]
             text = "\n".join(b["text"] for b in content if b.get("type") == "text")
@@ -226,17 +239,26 @@ class Reader:
         return pos + end
 
     def _watch_loop(self):
-        # Un fichier découvert est pris à sa fin : l'historique n'est pas relu.
-        positions = {}
+        # Au lancement, chaque fichier est pris à sa fin : l'historique n'est pas
+        # relu. Un fichier apparu ensuite est lu depuis son début, car la première
+        # réponse peut déjà s'y trouver.
+        positions, first = {}, True
         while True:
+            if config.stamp() != self._stamp:
+                self.update_config(config.load())
+                log(f"[réglages] relus, voix {'Azure' if self._key else 'Windows'}")
+                self.on_reload()
             for path in glob.glob(os.path.join(PROJECTS, "**", "*.jsonl"), recursive=True):
                 try:
                     size = os.path.getsize(path)
                 except OSError:
                     continue
                 pos = positions.get(path)
-                if pos is None or size < pos:
+                if pos is None:
+                    pos = positions[path] = size if first else 0
+                if size < pos:
                     positions[path] = size
                 elif size > pos:
                     positions[path] = self._read_new(path, pos)
+            first = False
             time.sleep(POLL)

@@ -56,6 +56,14 @@ def update(**changes):
     return cfg
 
 
+def stamp():
+    """Date de modification du fichier de réglages (0 s'il n'existe pas)."""
+    try:
+        return os.stat(CONFIG_PATH).st_mtime_ns
+    except OSError:
+        return 0
+
+
 def get_azure_key():
     """Clé Azure enregistrée, ou chaîne vide."""
     try:
